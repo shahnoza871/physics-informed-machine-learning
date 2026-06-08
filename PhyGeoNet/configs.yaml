@@ -1,0 +1,95 @@
+# Configuration extracted from Supervised_of_PhyGeoNet_Training_flux_corrected(2).ipynb
+# The active geometry corresponds to the notebook's second / "Available case" setup.
+
+output_dir: predictions
+random_seed: 1234
+device: auto          # auto, cpu, cuda
+
+mesh:
+  nx: 500
+  ny: 50
+  h: 0.002004008016032064   # 1 / (nx - 1)
+  lb: [0.0, -0.005, 0.0]
+  ub: [0.1, 0.005, 10.0]
+  R0: 0.005
+  severity: 0.5
+  x_center: 0.05
+  half_width: 0.016666666666666666
+  tol_mesh: 1.0e-8
+  tol_joint: 1.0e-6
+  plot_mesh: false
+  save_mesh: true
+  mesh_plot_name: mesh.png
+
+model:
+  n_var_input: 2
+  n_var_output: 1
+  init_way: kaiming
+  kernel_size: 5
+  stride: 1
+  padding: 2
+
+physics:
+  mean_inlet_velocity: 0.001
+  nu: 0.0000010018
+  rho: 998.2
+
+training:
+  epochs: 70000
+  batch_size: 1
+  learning_rate: 0.001
+  pad_single_side: 1
+  log_interval: 500
+  warmup_epochs: 5000
+  warmup_multiplier: 5.0
+  lambda_sup_center: 50.0
+  lambda_accel_region: 20.0
+  lambda_flux: 100.0
+  lambda_cfd_profile: 0.0
+  lambda_continuity: 10.0
+  supervised_x_location: 0.05
+  checkpoint_name: full_checkpoint_flux_corrected.pth
+  training_log_name: training_log.csv
+  save_epoch_checkpoints: false
+  resume_from_checkpoint: null
+
+cfd_profile:
+  x_value: 0.5
+  y_values:
+    - -0.00499999989
+    - -0.00388888875
+    - -0.00277777761
+    - -0.00166666647
+    - -0.000555555336
+    - 0.000555555802
+    - 0.00166666694
+    - 0.00277777808
+    - 0.00388888922
+    - 0.00500000035
+  u_values:
+    - 0.0
+    - 0.000582876382
+    - 0.000769144157
+    - 0.000791154278
+    - 0.000792135892
+    - 0.000792147359
+    - 0.000791183731
+    - 0.000769169128
+    - 0.000582898094
+    - 0.0
+
+prediction:
+  checkpoint_name: full_checkpoint_flux_corrected.pth
+  fields_npz_name: prediction_fields.npz
+  summary_json_name: prediction_summary.json
+  flux_csv_name: flux_profile.csv
+  throat_csv_name: throat_profile.csv
+  plots:
+    velocity_magnitude: velocity_magnitude_contour.png
+    u_velocity: u_velocity_contour.png
+    v_velocity: v_velocity_contour.png
+    pressure: pressure_contour.png
+    flux: flux_conservation_check.png
+    acceleration: acceleration_near_stenosis.png
+    throat_profile: throat_profile_check.png
+    stenosis_geometry: stenosis_geometry.png

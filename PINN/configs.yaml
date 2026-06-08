@@ -1,0 +1,192 @@
+ftype: torch.float64
+seed: 42
+test_run: False
+steady: False
+
+
+neural_network:
+
+  type: "FCN"  # Options: "FCN", "GANO"
+  num_layers: 8  
+  neurons_per_layer: 64 
+  input_size: 3  # [x, y, t]
+  output_size: 2  # [psi, p]
+
+  nondimensionalize: False
+
+neural_network_steady:
+
+  type: "FCN"  # Options: "FCN", "GANO"
+  num_layers: 8  
+  neurons_per_layer: 64 
+  input_size: 2  # [x, y]
+  output_size: 2  # [psi, p]
+
+sampling:
+  
+  num_interior: 16000 # 20000  
+  num_inlet: 2000 # 2000  
+  num_outlet: 2000 # 2000
+  num_walls: 10000 # 8000
+  num_initial: 10000 # 20000
+
+  adaptive_start: 1000
+  resample_every: 1000 # 1000
+  type: "lhs"  # Options: "lhs", "uniform", "random"
+  adaptive: True
+
+  save_resampled_points_plot: True
+
+  eval_nx: 32
+  eval_ny: 8
+  eval_nt: 8
+
+  eval_points_mode: "uniform" # Options: "stenosed", "uniform"
+
+  steady:
+    save_resampled_points_plot: True
+    num_interior: 16000   
+    num_inlet: 2000   
+    num_outlet: 2000 
+    num_walls: 10000
+
+# 3. TRAINING MODE
+training:
+
+  adam_itt: 3000
+  lbfgs_itt: 200
+  lbfgs_max_iter: 20
+  adam_lr: 0.001
+  lbfgs_lr: 0.01 # is the default
+
+  log_every: 100 
+
+  physics_weight: 1.0 
+  ic_weight: 1.0 
+  bc_weight: 1.0
+  bc_walls_weight: 10 
+
+experiments:
+
+  experiment_1:
+
+    spacial_unit: "m" # "m", "cm", "mm"
+
+    lb: [0.0, -1.0, 0.0]
+    ub: [10.0, 1.0, 10.0]
+
+    stenosis_severity: 0.2 # fraction of heigh (y)
+    stenosis_center: 0.5 # fraction of length (x)
+    width: 0.3 # fraction of length (x)
+
+    max_vel: 0.1
+    
+    # the Re should be ~350
+    viscosity: 0.0028 # nu (kinematic viscosity) 
+    density: 1060.0 
+    
+    no_wall_flux: False
+    no_wall_flux_weight: 2.0
+
+  experiment_2:
+
+    spacial_unit: "m" # "m", "cm", "mm"
+
+    lb: [0.0, -1.0, 0.0]
+    ub: [10.0, 1.0, 10.0]
+
+    stenosis_severity: 0.0 # fraction of heigh (y)
+    stenosis_center: 0.0 # fraction of length (x)
+    width: 0.3 # fraction of length (x)
+
+    max_vel: 0.1
+    
+    # the Re should be ~350
+    viscosity: 0.0028 # nu (kinematic viscosity) 
+    density: 1060.0 
+    
+    no_wall_flux: False
+    no_wall_flux_weight: 2.0
+
+  experiment_2_long:
+
+    spacial_unit: "m" # "m", "cm", "mm"
+
+    lb: [0.0, -1.0, 0.0]
+    ub: [10.0, 1.0, 100.0]
+
+    stenosis_severity: 0.0 # fraction of heigh (y)
+    stenosis_center: 0.0 # fraction of length (x)
+    width: 0.3 # fraction of length (x)
+
+    max_vel: 0.1
+    
+    # the Re should be ~350
+    viscosity: 0.0028 # nu (kinematic viscosity) = 0.0000028 = 2.8e-6 (realistic blood has magnitude of order 10^-6)
+    density: 1060.0 
+    
+    no_wall_flux: False
+    no_wall_flux_weight: 2.0
+
+  experiment_3:
+
+    spacial_unit: "cm" # "m", "cm", "mm"
+
+    lb: [0.0, -0.5, 0.0]
+    ub: [10.0, 0.5, 1.0]
+
+    max_vel: 0.01
+
+    # the Re should be ~350
+    viscosity: 0.0000010018 # nu (kinematic viscosity) 
+    density: 998.2 
+
+    stenosis_severity: 0.2 # fraction of heigh (y)
+    stenosis_center: 0.5 # fraction of length (x)
+    width: 0.3 # fraction of length (x)
+    
+    no_wall_flux: False
+    no_wall_flux_weight: 2.0
+
+  experiment_4:
+
+    spacial_unit: "m" # "m", "cm", "mm"
+
+    lb: [0.0, -0.01, 0.0]
+    ub: [0.1, 0.01, 1.0]
+
+    stenosis_severity: 0.0 # fraction of heigh (y)
+    stenosis_center: 0.0 # fraction of length (x)
+    width: 0.3 # fraction of length (x)
+
+    max_vel: 0.01
+    
+    # the Re should be ~350
+    viscosity: 0.0000028 # nu (kinematic viscosity) 
+    density: 1060.0 
+    
+    no_wall_flux: False
+    no_wall_flux_weight: 2.0
+
+
+  experiment_5:
+
+    spacial_unit: "m" # "m", "cm", "mm"
+
+    lb: [0.0, -0.01, 0.0]
+    ub: [0.1, 0.01, 1.0]
+
+    stenosis_severity: 0.2 # fraction of heigh (y)
+    stenosis_center: 0.5 # fraction of length (x)
+    width: 0.3 # fraction of length (x)
+
+    max_vel: 0.01
+    
+    # the Re should be ~350
+    viscosity: 0.0000028 # nu (kinematic viscosity) 
+    density: 1060.0 
+    
+    no_wall_flux: False
+    no_wall_flux_weight: 2.0
+
+experiment: experiment_2

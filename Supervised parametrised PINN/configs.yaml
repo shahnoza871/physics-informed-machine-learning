@@ -1,0 +1,70 @@
+# Configuration for parametrized supervised + physics-informed stenosis MLP/PINN.
+# Run:
+#   python training.py --config configs.yaml
+#   python prediction.py --config configs.yaml
+
+data:
+  velocity_csv: "velu_s_x_u_y.csv"          # required columns: s, x, y, u; optional: v
+  pressure_csv: "pressure_s_y_x_p.csv"      # required columns: s, x, y, p
+  output_dir: "predictions"
+
+  train_severities: [0.1, 0.3, 0.5, 0.6]
+  predict_severity: 0.4
+
+geometry:
+  # Original notebook geometry: lb=[0,-3.5], ub=[35,3.5] mm.
+  # Values below are in meters.
+  length: 0.035
+  r0: 0.0035
+  x_center: 0.0175
+  half_width: 0.007
+
+model:
+  hidden: 96
+  depth: 5
+  activation: "tanh"
+
+physics:
+  # Steady incompressible 2D Navier-Stokes residuals:
+  # continuity: du/dx + dv/dy = 0
+  # x-momentum: u du/dx + v du/dy + (1/rho) dp/dx - nu (d2u/dx2 + d2u/dy2) = 0
+  # y-momentum: u dv/dx + v dv/dy + (1/rho) dp/dy - nu (d2v/dx2 + d2v/dy2) = 0
+  use_physics_loss: true
+  use_boundary_loss: true
+  rho: 998.2
+  nu: 1.0018e-6
+
+  # If inlet_u_max is null, it is inferred from the maximum training u near the inlet.
+  inlet_u_max: null
+  outlet_pressure: 0.0
+
+  # Random collocation/boundary points per loss evaluation.
+  n_interior: 2048
+  n_inlet: 256
+  n_outlet: 256
+  n_wall: 512
+  resample_points_each_epoch: true
+
+training:
+  seed: 1234
+  lr: 0.001
+  adam_epochs: 8000
+  lbfgs_steps: 300
+  print_every: 500
+
+  # Loss weights. Set any component to 0 to disable it.
+  weight_supervised_u: 1.0
+  weight_supervised_v: 1.0
+  weight_supervised_p: 1.0
+  weight_physics: 1.0
+  weight_continuity: 1.0
+  weight_momentum_x: 1.0
+  weight_momentum_y: 1.0
+  weight_inlet: 1.0
+  weight_outlet: 1.0
+  weight_wall: 1.0
+
+prediction:
+  pred_nx: 220
+  pred_ny: 80
+  make_plots: true

@@ -1,0 +1,27 @@
+__pycache__/
+
+# Ignore all animations in prediction
+prediction/*.mp4
+prediction/*.gif
+prediction/*.avi
+
+# Ignore Python virtual environments
+venv/
+.venv/
+
+# Ignore all plots/images in prediction
+prediction/*.png
+prediction/*.jpg
+prediction/*.svg
+prediction/*.pdf
+
+data/eval data/*.png
+data/eval data/*.csv
+
+data/training data/*.png
+
+# Ignore all files in prediction (but keep the folder)
+# prediction/*
+# !prediction/.gitkeep  # Keep an empty folder if needed
+
+experiment_*/*
